@@ -26,6 +26,7 @@ var (
 	globalSize             = kernel32.NewProc("GlobalSize")
 	freeConsole            = kernel32.NewProc("FreeConsole")
 	attachConsole          = kernel32.NewProc("AttachConsole")
+	getConsoleWindow       = kernel32.NewProc("GetConsoleWindow")
 )
 
 func FindFirstStream(
@@ -265,4 +266,9 @@ func AttachConsole(pid uint32) error {
 	}
 
 	return nil
+}
+
+func GetConsoleWindow() uintptr {
+	ret, _, _ := syscall.SyscallN(getConsoleWindow.Addr())
+	return ret
 }
