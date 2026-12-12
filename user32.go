@@ -46,6 +46,14 @@ var (
 	showWindow               = user32.NewProc("ShowWindow")
 	updateWindow             = user32.NewProc("UpdateWindow")
 	destroyWindow            = user32.NewProc("DestroyWindow")
+	systemParametersInfoW    = user32.NewProc("SystemParametersInfoW")
+	updateLayeredWindow      = user32.NewProc("UpdateLayeredWindow")
+	translateMessage         = user32.NewProc("TranslateMessage")
+	dispatchMessageW         = user32.NewProc("DispatchMessageW")
+	postQuitMessage          = user32.NewProc("PostQuitMessage")
+	getDC                    = user32.NewProc("GetDC")
+	releaseDC                = user32.NewProc("ReleaseDC")
+	setForegroundWindow      = user32.NewProc("SetForegroundWindow")
 )
 
 func SetCursorPosition(x int, y int) error {
@@ -550,6 +558,94 @@ func UpdateWindow(handle uintptr) error {
 
 func DestroyWindow(handle uintptr) error {
 	ret, _, err := syscall.SyscallN(destroyWindow.Addr(), handle)
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func SystemParametersInfo(action uint32, param uint32, pvParam unsafe.Pointer, update uint32) error {
+	ret, _, err := syscall.SyscallN(
+		systemParametersInfoW.Addr(),
+		uintptr(action),
+		uintptr(param),
+		uintptr(pvParam),
+		uintptr(update),
+	)
+
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func UpdateLayeredWindow(
+	handle uintptr,
+	dcDst uintptr,
+	pointDst *Point,
+	size *Size,
+	dcSrc uintptr,
+	pointSrc *Point,
+	color uint32,
+	blend *BlendFunction,
+	flags uint32,
+) error {
+	ret, _, err := syscall.SyscallN(
+		updateLayeredWindow.Addr(),
+		handle,
+		dcDst,
+		uintptr(unsafe.Pointer(pointDst)),
+		uintptr(unsafe.Pointer(size)),
+		dcSrc,
+		uintptr(unsafe.Pointer(pointSrc)),
+		uintptr(color),
+		uintptr(unsafe.Pointer(blend)),
+		uintptr(flags),
+	)
+
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func TranslateMessage(message *Msg) bool {
+	ret, _, _ := syscall.SyscallN(translateMessage.Addr(), uintptr(unsafe.Pointer(message)))
+	return ret != 0
+}
+
+func DispatchMessageW(message *Msg) uintptr {
+	ret, _, _ := syscall.SyscallN(dispatchMessageW.Addr(), uintptr(unsafe.Pointer(message)))
+	return ret
+}
+
+func PostQuitMessage(exitCode uint32) {
+	syscall.SyscallN(postQuitMessage.Addr(), uintptr(exitCode))
+}
+
+func GetDc(handle uintptr) (uintptr, error) {
+	ret, _, err := syscall.SyscallN(getDC.Addr(), handle)
+	if ret == 0 {
+		return 0, errnoErr(err)
+	}
+
+	return ret, nil
+}
+
+func ReleaseDc(window uintptr, dc uintptr) error {
+	ret, _, err := syscall.SyscallN(releaseDC.Addr(), window, dc)
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func SetForegroundWindow(handle uintptr) error {
+	ret, _, err := syscall.SyscallN(setForegroundWindow.Addr(), handle)
 	if ret == 0 {
 		return errnoErr(err)
 	}

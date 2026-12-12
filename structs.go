@@ -7,6 +7,11 @@ type Point struct {
 	Y int32
 }
 
+type Size struct {
+	Width  int32
+	Height int32
+}
+
 type Msg struct {
 	Handle  uintptr
 	Message uint32
@@ -116,4 +121,23 @@ type WindowClassEx struct { // WNDCLASSEXA
 	MenuName   *uint16
 	ClassName  *uint16
 	IconSm     uintptr
+}
+
+type GdiplusStartupInput struct {
+	Version                  uint32 // GdiplusVersion
+	DebugEventCallback       uintptr
+	SuppressBackgroundThread int32
+	SuppressExternalCodecs   int32
+}
+
+type GdiplusStartupOutput struct {
+	NotificationHook   uintptr
+	NotificationUnhook uintptr
+}
+
+type BlendFunction struct { // BLENDFUNCTION
+	BlendOp             byte
+	BlendFlags          byte
+	SourceConstantAlpha byte
+	AlphaFormat         byte
 }
