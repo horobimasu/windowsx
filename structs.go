@@ -141,3 +141,9 @@ type BlendFunction struct { // BLENDFUNCTION
 	SourceConstantAlpha byte
 	AlphaFormat         byte
 }
+
+// windows pkg already has this but we also need it
+type Luid struct { // LUID
+	LowPart  uint32
+	HighPart int32
+}

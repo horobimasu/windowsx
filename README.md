@@ -100,3 +100,4 @@ go get github.com/horobimasu/windowsx
 89. `gdiplus.dll!GdipDisposeImage`
 90. `gdiplus.dll!GdipGraphicsClear`
 91. `gdiplus.dll!GdipSetInterpolationMode`
+92. `advapi32.dll!LookupPrivilegeNameW`
