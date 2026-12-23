@@ -8,7 +8,7 @@ import (
 var (
 	advapi32 = syscall.NewLazyDLL("advapi32.dll")
 
-	lookupPrivilegeNameW = gdi32.NewProc("LookupPrivilegeNameW")
+	lookupPrivilegeNameW = advapi32.NewProc("LookupPrivilegeNameW")
 )
 
 func LookupPrivilegeName(systemName *uint16, luid *Luid) (string, error) {
