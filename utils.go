@@ -17,3 +17,11 @@ func toGpStatusErr(ret uintptr) error {
 
 	return fmt.Errorf("dgi+ error %d", ret)
 }
+
+func toNtStatusErr(ret uintptr) error {
+	// if ret == 0 {
+	//     return nil
+	// }
+
+	return fmt.Errorf("NTSTATUS 0x%08X", ret)
+}

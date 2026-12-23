@@ -16,15 +16,15 @@ var (
 func RtlSetProcessIsCritical(setCritical bool, lastStatus *bool, check bool) error {
 	var oldValue int
 
-	ret, _, err := syscall.SyscallN(
+	ret, _, _ := syscall.SyscallN(
 		rtlSetProcessIsCritical.Addr(),
 		toWinBOOL(setCritical),
 		uintptr(unsafe.Pointer(&oldValue)),
 		toWinBOOL(check),
 	)
 
-	if ret == 0 {
-		return errnoErr(err)
+	if ret != 0 {
+		return toNtStatusErr(ret)
 	}
 
 	if lastStatus != nil {
@@ -37,7 +37,7 @@ func RtlSetProcessIsCritical(setCritical bool, lastStatus *bool, check bool) err
 func RtlAdjustPrivilege(privilege uint32, enable bool, onThread bool, lastStatus *bool) error {
 	var wasEnabled int
 
-	ret, _, err := syscall.SyscallN(
+	ret, _, _ := syscall.SyscallN(
 		rtlAdjustPrivilege.Addr(),
 		uintptr(privilege),
 		toWinBOOL(enable),
@@ -45,8 +45,8 @@ func RtlAdjustPrivilege(privilege uint32, enable bool, onThread bool, lastStatus
 		uintptr(unsafe.Pointer(&wasEnabled)),
 	)
 
-	if ret == 0 {
-		return errnoErr(err)
+	if ret != 0 {
+		return toNtStatusErr(ret)
 	}
 
 	if lastStatus != nil {
@@ -66,7 +66,7 @@ func NtRaiseHardError(
 ) error {
 	var res uint32
 
-	ret, _, err := syscall.SyscallN(
+	ret, _, _ := syscall.SyscallN(
 		ntRaiseHardError.Addr(),
 		uintptr(status),
 		uintptr(numParams),
@@ -76,8 +76,8 @@ func NtRaiseHardError(
 		uintptr(unsafe.Pointer(&res)),
 	)
 
-	if ret == 0 {
-		return errnoErr(err)
+	if ret != 0 {
+		return toNtStatusErr(ret)
 	}
 
 	if response != nil {
