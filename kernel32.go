@@ -32,45 +32,33 @@ var (
 func FindFirstStream(
 	filePath *uint16,
 	infoLevel uint32,
-	streamName *string,
+	findStreamData *FindStreamData,
 	flags uint32,
 ) (uintptr, error) {
-	var streamData FindStreamData
-
 	ret, _, err := syscall.SyscallN(
 		findFirstStreamW.Addr(),
 		uintptr(unsafe.Pointer(filePath)),
 		uintptr(infoLevel),
-		uintptr(unsafe.Pointer(&streamData)),
+		uintptr(unsafe.Pointer(findStreamData)),
 		uintptr(flags),
 	)
 
-	if ret == 0 {
+	if syscall.Handle(ret) == syscall.InvalidHandle {
 		return ret, errnoErr(err)
-	}
-
-	if streamName != nil {
-		*streamName = syscall.UTF16ToString(streamData.StreamName[:])
 	}
 
 	return ret, nil
 }
 
-func FindNextStream(handle uintptr, streamName *string) error {
-	var streamData FindStreamData
-
+func FindNextStream(handle uintptr, findStreamData *FindStreamData) error {
 	ret, _, err := syscall.SyscallN(
 		findNextStreamW.Addr(),
 		handle,
-		uintptr(unsafe.Pointer(&streamData)),
+		uintptr(unsafe.Pointer(findStreamData)),
 	)
 
 	if ret == 0 {
 		return errnoErr(err)
-	}
-
-	if streamName != nil {
-		*streamName = syscall.UTF16ToString(streamData.StreamName[:])
 	}
 
 	return nil

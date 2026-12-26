@@ -30,7 +30,7 @@ type Rect struct {
 
 type FindStreamData struct { // WIN32_FIND_STREAM_DATA
 	StreamSize int64
-	StreamName [260 + 36]uint16 // MAX_PATH
+	StreamName [260 + 36]uint16 // MAX_PATH + 36
 }
 
 type DeviceMode struct { // DEVMODEW
