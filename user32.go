@@ -54,6 +54,8 @@ var (
 	getDC                    = user32.NewProc("GetDC")
 	releaseDC                = user32.NewProc("ReleaseDC")
 	setForegroundWindow      = user32.NewProc("SetForegroundWindow")
+	enumDisplayMonitors      = user32.NewProc("EnumDisplayMonitors")
+	getMonitorInfoW          = user32.NewProc("GetMonitorInfoW")
 )
 
 func SetCursorPosition(x int, y int) error {
@@ -646,6 +648,33 @@ func ReleaseDc(window uintptr, dc uintptr) error {
 
 func SetForegroundWindow(handle uintptr) error {
 	ret, _, err := syscall.SyscallN(setForegroundWindow.Addr(), handle)
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func EnumDisplayMonitors(handle uintptr, rect *Rect, callback uintptr, data uintptr) error {
+	ret, _, err := syscall.SyscallN(
+		enumDisplayMonitors.Addr(),
+		handle,
+		uintptr(unsafe.Pointer(rect)),
+		callback,
+		uintptr(data),
+	)
+
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func GetMonitorInfo(handle uintptr, info *MonitorInfo) error {
+	info.Size = uint32(unsafe.Sizeof(*info))
+
+	ret, _, err := syscall.SyscallN(getMonitorInfoW.Addr(), handle, uintptr(unsafe.Pointer(info)))
 	if ret == 0 {
 		return errnoErr(err)
 	}

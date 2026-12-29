@@ -147,3 +147,22 @@ type Luid struct { // LUID
 	LowPart  uint32
 	HighPart int32
 }
+
+type MonitorInfo struct { // MONITORINFO
+	Size        uint32
+	MonitorRect Rect
+	WorkRect    Rect
+	Flags       uint32
+}
+
+type RgbQuad struct { // RGBQUAD
+	Blue byte
+	Gree byte
+	Red  byte
+	_    byte
+}
+
+type BitmapInfo struct { // BITMAPINFO
+	Header BitmapInfoHeader
+	Colors [1]RgbQuad
+}

@@ -14,6 +14,8 @@ var (
 	deleteObject       = gdi32.NewProc("DeleteObject")
 	deleteDC           = gdi32.NewProc("DeleteDC")
 	createSolidBrush   = gdi32.NewProc("CreateSolidBrush")
+	bitBlt             = gdi32.NewProc("BitBlt")
+	getDIBits          = gdi32.NewProc("GetDIBits")
 )
 
 func CreateCompatibleDc(handle uintptr) (uintptr, error) {
@@ -84,4 +86,58 @@ func CreateSolidBrush(color uint32) (uintptr, error) {
 	}
 
 	return ret, nil
+}
+
+func BitBlt(
+	dstHandle uintptr,
+	dstX int32,
+	dstY int32,
+	dstWidth int32,
+	dstHeight int32,
+	srcHandle uintptr,
+	srcX int32,
+	srcY int32,
+	operationCode uint32,
+) error {
+	ret, _, err := syscall.SyscallN(
+		bitBlt.Addr(),
+		dstHandle,
+		uintptr(dstX),
+		uintptr(dstY),
+		uintptr(dstWidth),
+		uintptr(dstHeight),
+		uintptr(srcHandle),
+		uintptr(srcX),
+		uintptr(srcY),
+		uintptr(operationCode),
+	)
+
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func GetDiBits(
+	handle uintptr,
+	bitmap uintptr,
+	start uint32,
+	lines uint32,
+	bits *byte,
+	bitmapInfo *BitmapInfo,
+	usage uint32,
+) int32 {
+	ret, _, _ := syscall.SyscallN(
+		getDIBits.Addr(),
+		handle,
+		bitmap,
+		uintptr(start),
+		uintptr(lines),
+		uintptr(unsafe.Pointer(bits)),
+		uintptr(unsafe.Pointer(bitmapInfo)),
+		uintptr(usage),
+	)
+
+	return int32(ret)
 }
