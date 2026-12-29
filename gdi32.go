@@ -8,14 +8,15 @@ import (
 var (
 	gdi32 = syscall.NewLazyDLL("gdi32.dll")
 
-	createCompatibleDC = gdi32.NewProc("CreateCompatibleDC")
-	createDIBSection   = gdi32.NewProc("CreateDIBSection")
-	selectObject       = gdi32.NewProc("SelectObject")
-	deleteObject       = gdi32.NewProc("DeleteObject")
-	deleteDC           = gdi32.NewProc("DeleteDC")
-	createSolidBrush   = gdi32.NewProc("CreateSolidBrush")
-	bitBlt             = gdi32.NewProc("BitBlt")
-	getDIBits          = gdi32.NewProc("GetDIBits")
+	createCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
+	createDIBSection       = gdi32.NewProc("CreateDIBSection")
+	selectObject           = gdi32.NewProc("SelectObject")
+	deleteObject           = gdi32.NewProc("DeleteObject")
+	deleteDC               = gdi32.NewProc("DeleteDC")
+	createSolidBrush       = gdi32.NewProc("CreateSolidBrush")
+	bitBlt                 = gdi32.NewProc("BitBlt")
+	getDIBits              = gdi32.NewProc("GetDIBits")
+	createCompatibleBitmap = gdi32.NewProc("CreateCompatibleBitmap")
 )
 
 func CreateCompatibleDc(handle uintptr) (uintptr, error) {
@@ -140,4 +141,13 @@ func GetDiBits(
 	)
 
 	return int32(ret)
+}
+
+func CreateCompatibleBitmap(handle uintptr, width int32, height int32) (uintptr, error) {
+	ret, _, err := syscall.SyscallN(createCompatibleBitmap.Addr(), handle, uintptr(width), uintptr(height))
+	if ret == 0 {
+		return 0, errnoErr(err)
+	}
+
+	return ret, nil
 }
