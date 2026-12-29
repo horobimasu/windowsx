@@ -56,6 +56,10 @@ var (
 	setForegroundWindow      = user32.NewProc("SetForegroundWindow")
 	enumDisplayMonitors      = user32.NewProc("EnumDisplayMonitors")
 	getMonitorInfoW          = user32.NewProc("GetMonitorInfoW")
+	openInputDesktop         = user32.NewProc("OpenInputDesktop")
+	setThreadDesktop         = user32.NewProc("SetThreadDesktop")
+	getThreadDesktop         = user32.NewProc("GetThreadDesktop")
+	closeDesktop             = user32.NewProc("CloseDesktop")
 )
 
 func SetCursorPosition(x int, y int) error {
@@ -675,6 +679,42 @@ func GetMonitorInfo(handle uintptr, info *MonitorInfo) error {
 	info.Size = uint32(unsafe.Sizeof(*info))
 
 	ret, _, err := syscall.SyscallN(getMonitorInfoW.Addr(), handle, uintptr(unsafe.Pointer(info)))
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func OpenInputDesktop(flags uint32, inherit bool, desiredAccess uint32) (uintptr, error) {
+	ret, _, err := syscall.SyscallN(openInputDesktop.Addr(), uintptr(flags), toWinBOOL(inherit), uintptr(desiredAccess))
+	if ret == 0 {
+		return 0, errnoErr(err)
+	}
+
+	return ret, nil
+}
+
+func SetThreadDesktop(handle uintptr) error {
+	ret, _, err := syscall.SyscallN(setThreadDesktop.Addr(), handle)
+	if ret == 0 {
+		return errnoErr(err)
+	}
+
+	return nil
+}
+
+func GetThreadDesktop(threadId uint32) (uintptr, error) {
+	ret, _, err := syscall.SyscallN(openInputDesktop.Addr(), uintptr(threadId))
+	if ret == 0 {
+		return 0, errnoErr(err)
+	}
+
+	return ret, nil
+}
+
+func CloseDesktop(handle uintptr) error {
+	ret, _, err := syscall.SyscallN(setThreadDesktop.Addr(), handle)
 	if ret == 0 {
 		return errnoErr(err)
 	}
