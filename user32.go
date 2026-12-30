@@ -393,13 +393,9 @@ func PostMessage(handle uintptr, message uint32, wParam uintptr, lParam uintptr)
 	return nil
 }
 
-func SetProcessDPIAware() error {
-	ret, _, err := syscall.SyscallN(setProcessDPIAware.Addr())
-	if ret == 0 {
-		return errnoErr(err)
-	}
-
-	return nil
+func SetProcessDPIAware() bool {
+	ret, _, _ := syscall.SyscallN(setProcessDPIAware.Addr())
+	return ret != 0
 }
 
 func GetCursorInfo(info *CursorInfo) error {
